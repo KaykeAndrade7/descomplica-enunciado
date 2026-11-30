@@ -1,5 +1,11 @@
 # Uso de IA
 
+## 30/11/2026 — Avaliação de uma execução real da v5
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Comparar com o enunciado a resposta que o aluno obteve na Devel e registrar acertos e falhas, sem publicar o texto.
+- **Verificação** — Presença de sete trechos e a falha das aspas sem fechar conferidas por execução local. A comparação ainda precisa da revisão do aluno.
+
 ## 30/11/2026 — Testes e tratamento de falhas (issue #5)
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
