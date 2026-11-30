@@ -1,5 +1,17 @@
 # Uso de IA
 
+## 30/11/2026 — Avaliação da v6 na Devel
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.
+- **Tarefa e resultado aproveitado** — Enviar dez vezes os casos fictícios, preservar as saídas em `SAIDAS_V6.md` e comparar com o gabarito. As regras novas do prompt, sugeridas pela ferramenta, pioraram parte dos resultados.
+- **Verificação** — Respostas reais; a comparação ainda precisa da revisão do aluno.
+
+## 30/11/2026 — Conferência de trechos e prompt (issue #6)
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Testes para aspas sem par, rótulo vazio e linha só com citação; correção em `analise.py`; ajustes no prompt sobre condições, participantes e prazo.
+- **Verificação** — Testes antes e depois; repetição da conferência sobre as saídas guardadas da v4. O prompt novo foi testado depois, na v6, e descartado pelo aluno por piorar parte dos resultados. A revisão do aluno está pendente.
+
 ## 30/11/2026 — Avaliação de uma execução real da v5
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
