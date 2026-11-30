@@ -155,6 +155,28 @@ Depois do registro acima, o aluno construiu a imagem `v5`; uma execução local 
 
 Falhas preservadas: omissão de que a atividade é individual; dúvida sobre fuso baseada em um horário que o enunciado não informa, sem perguntar até que horas se pode enviar; itens sem trecho de apoio. A hipótese é que a regra do fuso no prompt tenha sido aplicada fora da condição. Também se confirmou localmente que um trecho com aspas sem fechar passa sem conferência, mesmo quando inventado. Essas correções ficam para a issue #6. A avaliação está em [AVALIACAO](AVALIACAO.md).
 
+## Conferência de trechos e prompt (issue #6, 30/11/2026)
+
+Testes escritos antes da mudança reproduziram: citação inventada com aspas sem par ou em linha sem rótulo passando sem aviso, e rótulo vazio sem sinalização. Após a correção, os 35 testes passaram localmente. Aplicada às oito saídas guardadas da v4, a nova conferência alterou só o rótulo vazio da primeira execução do C01.
+
+O prompt passou a pedir a condição no mesmo item, o caráter individual ou em grupo e perguntas sobre o prazo de acordo com o que o texto informa. São mudanças conjuntas, motivadas pelo C06 e pela execução real da v5; o efeito no modelo ainda não foi testado. Falta construir a `v6`, repetir C01 a C06 e registrar.
+
+## Teste da v6 na Devel (30/11/2026)
+
+Dez execuções: C01 e C06 três vezes cada, C02 a C05 uma vez. Saídas em [SAIDAS_V6](SAIDAS_V6.md).
+
+- **Piora:** em uma execução do C01 o prazo presente foi declarado não identificado; o C03 recebeu uma regra de participantes inventada; surgiram perguntas sobre grupo, ano, horário ou fuso sem relação com o texto; o C05 perdeu a duração de duas semanas.
+- **Melhora:** o C06 informou o trabalho individual ou em dupla nas três execuções; o C05 listou a demonstração como requisito.
+- **Sem solução:** a condição “Se houver” ficou no item em uma de três execuções do C06.
+
+A hipótese é que as regras novas sobre participantes e prazo confundiram o modelo. As mudanças foram feitas juntas e há poucas amostras, inclusive uma só na v4 para C02 a C06; não é possível atribuir cada efeito nem medir frequências.
+
+### Retorno ao prompt da v5
+
+Em 30/11/2026, o aluno decidiu voltar o prompt à versão da v5 e manter a nova conferência de trechos. O arquivo `prompt.py` ficou igual ao da branch principal; os 35 testes passaram. O aluno informou ter colocado a imagem v5 novamente na Devel. Essa imagem não contém a nova conferência, e a combinação final ainda não foi construída nem testada na Devel.
+
+Limitações conhecidas: no C06, a condição “Se houver” pode se perder no item; o prompt não pede o caráter individual ou em grupo; a regra do fuso já foi aplicada a um prazo sem horário.
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.

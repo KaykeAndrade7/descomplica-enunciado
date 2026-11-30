@@ -49,7 +49,7 @@ $env:OLLAMA_MODELO = "<nome do modelo>"
 python -B main.py
 ```
 
-Cole o enunciado e finalize com `fim` em uma linha separada. O programa envia o texto ao modelo e mostra o checklist. Cada trecho de apoio é conferido no enunciado, em aspas curvas ou retas, e os que não forem encontrados aparecem como “[Não foi possível verificar no enunciado]”. Se a resposta não trouxer nenhum trecho de apoio, o programa avisa no topo que nada foi verificado. Se as variáveis não estiverem definidas, ou se a chamada falhar, o programa mostra uma mensagem e termina.
+Cole o enunciado e finalize com `fim` em uma linha separada. O programa envia o texto ao modelo e mostra o checklist. Cada trecho de apoio é conferido no enunciado, em aspas curvas ou retas, inclusive com aspas sem fechar e em linhas formadas só por uma citação. A única normalização é nos espaços e quebras de linha; maiúsculas, acentos e pontuação dentro das aspas precisam coincidir (sem aspas pareadas, pontos e espaços das pontas são ignorados). Trechos não encontrados e rótulos vazios aparecem como “[Não foi possível verificar no enunciado]”. A conferência não alcança citações no meio de uma frase com aspas retas, itens sem nenhum trecho nem o sentido da afirmação. Se a resposta não trouxer nenhum trecho de apoio, o programa avisa no topo que nada foi verificado. Se as variáveis não estiverem definidas, ou se a chamada falhar, o programa mostra uma mensagem e termina.
 
 ### Executar a demonstração simulada
 

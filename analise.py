@@ -20,7 +20,9 @@ APOIO = re.compile(
     r"(trechos?\s+de\s+apoio\s*:)(.*?)(?=trechos?\s+de\s+apoio\s*:|$)",
     re.IGNORECASE | re.MULTILINE,
 )
-CITACAO_RETA = re.compile(r'"([^"]+)"')
+CITACAO_RETA = re.compile(r'"([^"]+)(?:"|$)')  # a última pode estar sem fechar
+# Linha formada só por uma citação, usada quando o modelo não repete o rótulo.
+LINHA_SO_CITACAO = re.compile(r'^([ \t]*(?:[-*][ \t]*)?)"([^"\n]+)"([ \t.;,]*)$', re.MULTILINE)
 CITACAO_CURVA = re.compile(r"“([^”]+)”")
 
 
@@ -32,8 +34,10 @@ def normalizar(texto: str) -> str:
 def verificar_trechos_de_apoio(enunciado: str, resposta: str) -> str:
     """Troca por um aviso cada citação que não aparece literalmente no enunciado.
 
-    Conferem-se as citações em aspas curvas em qualquer parte da resposta e,
-    depois do rótulo "Trecho de apoio:", também as aspas retas e o texto sem aspas.
+    Conferem-se as citações em aspas curvas em qualquer parte da resposta, as
+    linhas formadas só por uma citação e, depois do rótulo "Trecho de apoio:",
+    também as aspas retas, as aspas sem par e o texto sem aspas. Um rótulo sem
+    citação recebe o aviso.
     """
     base = normalizar(enunciado)
 
@@ -42,21 +46,33 @@ def verificar_trechos_de_apoio(enunciado: str, resposta: str) -> str:
 
     def conferir_apoio(apoio: re.Match[str]) -> str:
         rotulo, resto = apoio.groups()
-        if "“" in resto or not resto.strip():
+        aviso = rotulo + " " + AVISO_TRECHO + resto[len(resto.rstrip()):]
+        sem_aspas = re.sub('["“”]', "", resto).strip(" .;")
+
+        if not sem_aspas:
+            depois = apoio.string[apoio.end():].lstrip()
+            if not resto.strip() and depois.startswith(('"', "“")):
+                return apoio.group(0)  # a citação está na linha de baixo
+            return aviso
+        if sum(resto.count(aspa) for aspa in '"“”') == 1:  # aspas sem par
+            return apoio.group(0) if presente(sem_aspas) else aviso
+        if "“" in resto:
             return apoio.group(0)  # aspas curvas: conferidas na etapa seguinte
         if '"' in resto:
-            resto = CITACAO_RETA.sub(
+            return rotulo + CITACAO_RETA.sub(
                 lambda c: c.group(0) if presente(c.group(1)) else AVISO_TRECHO, resto
             )
-        elif not presente(resto):
-            final = resto[len(resto.rstrip()):]  # separa do próximo rótulo
-            resto = " " + AVISO_TRECHO + final
-        return rotulo + resto
+        return apoio.group(0) if presente(resto) else aviso
 
     def conferir_curva(citacao: re.Match[str]) -> str:
         return citacao.group(0) if presente(citacao.group(1)) else AVISO_TRECHO
 
+    def conferir_linha_solta(linha: re.Match[str]) -> str:
+        inicio, trecho, fim = linha.groups()
+        return linha.group(0) if presente(trecho) else inicio + AVISO_TRECHO + fim
+
     resposta = APOIO.sub(conferir_apoio, resposta)
+    resposta = LINHA_SO_CITACAO.sub(conferir_linha_solta, resposta)
     return CITACAO_CURVA.sub(conferir_curva, resposta)
 
 
