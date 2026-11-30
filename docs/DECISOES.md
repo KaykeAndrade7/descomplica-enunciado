@@ -24,6 +24,12 @@ Registro de 03/11/2026. Hoje é dedicado à preparação e às decisões; iníci
 
 Limite a registrar: o enunciado do P0 descreve entrada pelo terminal. O terminal continua no código e com a mesma lógica, mas a chamada real ao Ollama institucional só acontece pela página. Confirmar com o suporte ou na avaliação se a página atende à exigência de entrada textual antes de tratar o Básico como concluído.
 
+## Escolha técnica de 30/11/2026 — credencial opcional
+
+| Escolha | Alternativa considerada | Justificativa |
+|---|---|---|
+| Aceitar `OLLAMA_TOKEN` opcional e testar credencial ausente e inválida com servidor falso | Apenas simular os códigos 401 e 403, sem enviar credencial | O Ollama institucional não exigiu autenticação, e o P0 pede demonstrar os dois casos. A variável permite distinguir as mensagens sem guardar segredo no código. Proposta do assistente, a confirmar pelo aluno. |
+
 ## Escolhas operacionais do assistente
 
 - Nome definitivo escolhido pelo aluno em 03/11/2026: **Descomplica Enunciado**, repositório `descomplica-enunciado`.

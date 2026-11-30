@@ -136,6 +136,19 @@ Limitações da aplicação observadas nesta rodada, ainda sem correção:
 
 Cada caso de C02 a C06 foi executado uma vez; isso não mede frequência. A comparação com versões anteriores vale apenas para o C01.
 
+## Tratamento de falhas (issue #5, 30/11/2026)
+
+Os testes foram escritos antes da correção e falharam como esperado. Eles mostraram problemas na versão `p0-basico`:
+
+- Conexão encerrada sem resposta e porta não numérica no endereço interrompiam o programa com um erro não tratado.
+- Endereço sem `http` aparecia como falha de conexão, sem indicar a configuração.
+- Modelo preenchido só com espaços era enviado ao servidor.
+- HTTP 401, 403, 404, 502, 503 e 504 mostravam apenas o número.
+- Tempo esgotado durante a conexão e certificado recusado não tinham mensagem própria.
+- Resposta fora do formato JSON mostrava o erro técnico do leitor.
+
+A configuração passou para `configuracao.py`, validada antes do envio. Foi incluída a credencial opcional `OLLAMA_TOKEN`, que não é repassada em redirecionamentos nem aparece nas mensagens. Os 29 testes passaram localmente com Python 3.13, com falhas simuladas. A imagem Docker com `configuracao.py` ainda não foi construída, porque o Docker não estava em execução; só se conferiu que os arquivos listados no `COPY` bastam para as importações.
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.

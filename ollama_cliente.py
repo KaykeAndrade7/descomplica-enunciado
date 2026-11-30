@@ -4,7 +4,7 @@ import ssl
 from urllib.request import Request, urlopen
 
 
-def consultar_ollama(endereco: str, modelo: str, texto: str) -> str:
+def consultar_ollama(endereco: str, modelo: str, texto: str, token: str = "") -> str:
     """Envia uma mensagem ao Ollama e devolve o texto da resposta."""
     pedido = {
         "model": modelo,
@@ -18,6 +18,9 @@ def consultar_ollama(endereco: str, modelo: str, texto: str) -> str:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
+    if token:
+        # "unredirected": a credencial não segue para outro endereço em um redirecionamento.
+        requisicao.add_unredirected_header("Authorization", f"Bearer {token}")
 
     contexto = ssl.create_default_context()
     if os.getenv("OLLAMA_TESTE_SEM_VERIFICACAO_TLS") == "1":
@@ -25,7 +28,15 @@ def consultar_ollama(endereco: str, modelo: str, texto: str) -> str:
         contexto.verify_mode = ssl.CERT_NONE
 
     with urlopen(requisicao, timeout=120, context=contexto) as resposta:
-        dados = json.load(resposta)
+        corpo = resposta.read()
+
+    try:
+        dados = json.loads(corpo)
+    except ValueError as erro:
+        raise ValueError(
+            "O Ollama devolveu uma resposta que não é o JSON esperado "
+            "(por exemplo, uma página de indisponibilidade)."
+        ) from erro
 
     try:
         mensagem = dados["message"]
