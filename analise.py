@@ -9,15 +9,24 @@ from prompt import montar_mensagem
 
 MENSAGEM_TEMPO_ESGOTADO = "O Ollama não respondeu dentro do tempo de espera."
 AVISO_TRECHO = "[Não foi possível verificar no enunciado]"
+LEMBRETE = (
+    "Item sem trecho de apoio não está confirmado. A conferência verifica se o trecho "
+    "existe no enunciado, não se ele sustenta o item."
+)
 AVISO_SEM_TRECHOS = (
     "Aviso: o modelo não trouxe trechos de apoio. Nada abaixo foi verificado "
     "no enunciado; confira cada item no texto original.\n\n"
 )
 
-# O rótulo "Trecho de apoio:" em qualquer posição da linha, com o texto que o
-# segue até o próximo rótulo ou o fim da linha.
+ROTULO = r"trechos?\s+de\s+apoio\s*:"
+# O miolo de uma citação que continua em até três linhas seguintes, sem passar
+# por linha em branco nem por outro rótulo.
+_LINHA = rf'(?:(?!{ROTULO})[^"“”\n])*'
+_MIOLO = rf"{_LINHA}(?:\n(?![ \t]*\n){_LINHA}){{0,3}}"
+# O rótulo em qualquer posição, a citação entre aspas que o segue (se houver) e
+# o restante até o próximo rótulo ou o fim da linha.
 APOIO = re.compile(
-    r"(trechos?\s+de\s+apoio\s*:)(.*?)(?=trechos?\s+de\s+apoio\s*:|$)",
+    rf'({ROTULO})((?:\s*(?:"{_MIOLO}"|“{_MIOLO}”))?.*?)(?={ROTULO}|$)',
     re.IGNORECASE | re.MULTILINE,
 )
 CITACAO_RETA = re.compile(r'"([^"]+)(?:"|$)')  # a última pode estar sem fechar
@@ -62,7 +71,7 @@ def verificar_trechos_de_apoio(enunciado: str, resposta: str) -> str:
             return rotulo + CITACAO_RETA.sub(
                 lambda c: c.group(0) if presente(c.group(1)) else AVISO_TRECHO, resto
             )
-        return apoio.group(0) if presente(resto) else aviso
+        return apoio.group(0) if presente(sem_aspas) else aviso
 
     def conferir_curva(citacao: re.Match[str]) -> str:
         return citacao.group(0) if presente(citacao.group(1)) else AVISO_TRECHO

@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 
-from analise import analisar_enunciado, verificar_trechos_de_apoio
+from analise import LEMBRETE, analisar_enunciado, verificar_trechos_de_apoio
 from configuracao import MENSAGEM_SEM_CONFIGURACAO
 from entrada import ler_enunciado, validar_enunciado
 
@@ -37,7 +37,8 @@ def consultar_modelo(texto: str) -> str | None:
 
 
 def mostrar_resposta_do_modelo(checklist: str) -> None:
-    print("\nChecklist gerado pelo modelo. Confira cada item no enunciado original.\n")
+    print("\nChecklist gerado pelo modelo. Confira cada item no enunciado original.")
+    print(LEMBRETE + "\n")
     print(checklist)
 
 
