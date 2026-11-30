@@ -1,5 +1,11 @@
 # Uso de IA
 
+## 30/11/2026 — Testes e tratamento de falhas (issue #5)
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Escrever os testes em `tests/`, criar `configuracao.py`, tratar as falhas de comunicação, credencial e resposta e propor a variável opcional `OLLAMA_TOKEN`. Também redigir as notas da release `p0-basico`.
+- **Verificação** — Testes executados antes (falhando) e depois (passando) da correção, com falhas simuladas; regressão local do terminal e da página. Sem teste com LLM real e sem construção da nova imagem Docker. A revisão do aluno está pendente.
+
 ## 26/11/2026 — Avaliação da v4 na Devel
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.

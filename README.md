@@ -70,6 +70,31 @@ fim
 
 O terminal exibe **Resposta simulada — C01**, seguida de objetivo, entregáveis e requisitos, prazo e pontos a esclarecer. O checklist vem do [gabarito do C01](docs/EXEMPLO_RESPOSTA.md). Para outro enunciado válido, o terminal informa que a demonstração usa o C01.
 
+### Testes automatizados
+
+Rodam sem chamar um LLM. Na pasta do projeto:
+
+```powershell
+python -B -m unittest discover -s tests -t .
+```
+
+As falhas abaixo são **simuladas**: um servidor falso local faz o papel do Ollama, ou o erro é provocado no teste.
+
+| Situação | Comportamento esperado | Origem |
+|---|---|---|
+| Variáveis ausentes ou só com espaços | Orienta a configuração; nada é enviado | Simulada |
+| `OLLAMA_URL` sem `http`/`https`, sem servidor ou com porta inválida | “OLLAMA_URL inválida” | Simulada |
+| Credencial ausente (HTTP 401 sem `OLLAMA_TOKEN`) | Pede para definir `OLLAMA_TOKEN` | Simulada |
+| Credencial inválida (HTTP 401 ou 403) ou mal formada | Informa a recusa sem mostrar o valor | Simulada |
+| HTTP 404; 502, 503 ou 504; outro erro HTTP | Endereço ou modelo; serviço indisponível; código do erro | Simulada |
+| Conexão recusada ou interrompida | Mensagem de falha de conexão | Simulada |
+| Tempo esgotado; certificado não aceito | Mensagem própria para cada caso | Simulada |
+| Resposta HTML, formato inesperado ou sem texto | Mensagem sobre a resposta | Simulada |
+
+Falhas observadas em uso real estão em [Evolução](docs/EVOLUCAO.md): certificado recusado, HTTP 502 e resposta sem texto na Devel, e endereço institucional não encontrado fora dela.
+
+`OLLAMA_TOKEN` é opcional. O Ollama institucional não exigiu credencial; a variável existe para servidores que exigem e é enviada como `Authorization: Bearer`.
+
 ### Verificações locais
 
 | Cenário | Resultado observado |

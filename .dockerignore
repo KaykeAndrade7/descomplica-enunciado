@@ -4,6 +4,7 @@
 !ollama_cliente.py
 !prompt.py
 !analise.py
+!configuracao.py
 !entrada.py
 !examples/
 examples/*

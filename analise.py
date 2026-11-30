@@ -1,11 +1,13 @@
-import os
 import re
+import ssl
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 
+from configuracao import MENSAGEM_SEM_CONFIGURACAO, carregar_configuracao
 from ollama_cliente import consultar_ollama
 from prompt import montar_mensagem
 
-MENSAGEM_SEM_CONFIGURACAO = "Defina as variáveis OLLAMA_URL e OLLAMA_MODELO (veja o .env.example)."
+MENSAGEM_TEMPO_ESGOTADO = "O Ollama não respondeu dentro do tempo de espera."
 AVISO_TRECHO = "[Não foi possível verificar no enunciado]"
 AVISO_SEM_TRECHOS = (
     "Aviso: o modelo não trouxe trechos de apoio. Nada abaixo foi verificado "
@@ -63,21 +65,51 @@ def contar_trechos_de_apoio(resposta: str) -> int:
     return len(APOIO.findall(resposta))
 
 
+def descrever_erro_http(codigo: int, tem_token: bool) -> str:
+    if codigo in (401, 403):
+        if tem_token:
+            return f"O servidor recusou a credencial (HTTP {codigo}). Confira OLLAMA_TOKEN."
+        return f"O servidor exige uma credencial (HTTP {codigo}). Defina a variável OLLAMA_TOKEN."
+    if codigo == 404:
+        return (
+            "O endereço ou o modelo não foi encontrado (HTTP 404). "
+            "Confira OLLAMA_URL e OLLAMA_MODELO."
+        )
+    if codigo in (502, 503, 504):
+        return f"O serviço do Ollama está indisponível (HTTP {codigo}). Tente novamente mais tarde."
+    return f"O Ollama devolveu o erro HTTP {codigo}."
+
+
+def descrever_falha_de_conexao(motivo: object) -> str:
+    if isinstance(motivo, TimeoutError):
+        return MENSAGEM_TEMPO_ESGOTADO
+    if isinstance(motivo, ssl.SSLCertVerificationError):
+        return "Falha na conexão: o certificado do servidor não foi aceito."
+    return f"Falha na conexão com o Ollama: {motivo}"
+
+
 def analisar_enunciado(texto: str) -> tuple[str | None, str | None]:
     """Consulta o modelo e devolve (checklist verificado, None) ou (None, mensagem de erro)."""
-    endereco = os.getenv("OLLAMA_URL")
-    modelo = os.getenv("OLLAMA_MODELO")
-    if not endereco or not modelo:
-        return None, MENSAGEM_SEM_CONFIGURACAO
+    configuracao, erro_de_configuracao = carregar_configuracao()
+    if configuracao is None:
+        return None, erro_de_configuracao
 
     try:
-        resposta = consultar_ollama(endereco, modelo, montar_mensagem(texto))
+        resposta = consultar_ollama(
+            configuracao.endereco,
+            configuracao.modelo,
+            montar_mensagem(texto),
+            configuracao.token,
+        )
+    # A ordem importa: HTTPError é um URLError, que é um OSError.
     except HTTPError as erro:
-        return None, f"O Ollama devolveu o erro HTTP {erro.code}."
+        return None, descrever_erro_http(erro.code, bool(configuracao.token))
     except URLError as erro:
-        return None, f"Falha na conexão com o Ollama: {erro.reason}"
+        return None, descrever_falha_de_conexao(erro.reason)
     except TimeoutError:
-        return None, "O Ollama não respondeu dentro do tempo de espera."
+        return None, MENSAGEM_TEMPO_ESGOTADO
+    except (OSError, HTTPException):
+        return None, "A conexão com o Ollama foi interrompida antes do fim da resposta. Tente novamente."
     except ValueError as erro:
         return None, f"Falha ao ler a resposta do Ollama: {erro}"
 

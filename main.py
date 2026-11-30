@@ -2,7 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-from analise import MENSAGEM_SEM_CONFIGURACAO, analisar_enunciado, verificar_trechos_de_apoio
+from analise import analisar_enunciado, verificar_trechos_de_apoio
+from configuracao import MENSAGEM_SEM_CONFIGURACAO
 from entrada import ler_enunciado, validar_enunciado
 
 
