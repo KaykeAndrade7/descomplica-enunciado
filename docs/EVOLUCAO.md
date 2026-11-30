@@ -149,6 +149,12 @@ Os testes foram escritos antes da correção e falharam como esperado. Eles most
 
 A configuração passou para `configuracao.py`, validada antes do envio. Foi incluída a credencial opcional `OLLAMA_TOKEN`, que não é repassada em redirecionamentos nem aparece nas mensagens. Os 29 testes passaram localmente com Python 3.13, com falhas simuladas. A imagem Docker com `configuracao.py` ainda não foi construída, porque o Docker não estava em execução; só se conferiu que os arquivos listados no `COPY` bastam para as importações.
 
+## Sucesso real com a v5 (30/11/2026)
+
+Depois do registro acima, o aluno construiu a imagem `v5`; uma execução local dela, sem rede, confirmou as importações. Na Devel, a v5 respondeu a um enunciado fornecido pelo aluno, mais longo que os casos fictícios. O texto não foi publicado no repositório. A chamada real e o checklist funcionaram pela página; os Logs e as variáveis do container não foram conferidos nesta execução.
+
+Falhas preservadas: omissão de que a atividade é individual; dúvida sobre fuso baseada em um horário que o enunciado não informa, sem perguntar até que horas se pode enviar; itens sem trecho de apoio. A hipótese é que a regra do fuso no prompt tenha sido aplicada fora da condição. Também se confirmou localmente que um trecho com aspas sem fechar passa sem conferência, mesmo quando inventado. Essas correções ficam para a issue #6. A avaliação está em [AVALIACAO](AVALIACAO.md).
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.
