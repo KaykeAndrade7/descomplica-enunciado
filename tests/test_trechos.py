@@ -79,6 +79,28 @@ class VerificarTrechos(unittest.TestCase):
         resposta = 'Preserve a condição "se houver" no item.'
         self.assertEqual(self.verificar(resposta), resposta)
 
+    def test_citacao_em_duas_linhas_e_conferida_por_inteiro(self):
+        resposta = 'Trecho de apoio: "Entregue o código-fonte\ne use numpy."'
+        saida = self.verificar(resposta)
+        self.assertIn(AVISO_TRECHO, saida)
+        self.assertNotIn("numpy", saida)
+
+    def test_citacao_inventada_na_linha_de_baixo_do_rotulo(self):
+        saida = self.verificar('Trecho de apoio:\n"Use a biblioteca numpy."')
+        self.assertIn(AVISO_TRECHO, saida)
+        self.assertNotIn("numpy", saida)
+
+    def test_aspas_sem_fechar_nao_engolem_o_item_seguinte(self):
+        resposta = (
+            'Trecho de apoio: "Entregue o código-fonte\n\n'
+            'Preserve a condição "se houver" no item.'
+        )
+        self.assertEqual(self.verificar(resposta), resposta)
+
+    def test_trecho_sem_aspas_com_ponto_a_mais_e_mantido(self):
+        resposta = "Trecho de apoio: Entregue o código-fonte."
+        self.assertEqual(self.verificar(resposta), resposta)
+
     def test_trecho_existente_nao_garante_interpretacao_correta(self):
         # Limitação conhecida: a frase existe, mas não sustenta a afirmação.
         resposta = 'Entregue um vídeo. Trecho de apoio: "Entregue o código-fonte"'

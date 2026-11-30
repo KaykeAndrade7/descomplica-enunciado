@@ -1,5 +1,17 @@
 # Uso de IA
 
+## 30/11/2026 — Teste da página na v7
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.
+- **Tarefa e resultado aproveitado** — Executar C01, C05 e C06, conferir a organização da página, registrar o observado e tirar o destaque de alerta da instrução inicial.
+- **Verificação** — Respostas reais na Devel e teste local da mudança posterior. A revisão do aluno está pendente.
+
+## 30/11/2026 — Lacunas da conferência e página organizada
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Corrigir citação em várias linhas e aviso indevido; criar `apresentacao.py`, o estilo da página e testes.
+- **Verificação** — Testes antes e depois, conferência de que as saídas guardadas não perdem texto e visualização local da página. Sem teste na Devel; a revisão do aluno está pendente.
+
 ## 30/11/2026 — Avaliação da v6 na Devel
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.

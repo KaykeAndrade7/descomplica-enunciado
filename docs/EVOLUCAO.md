@@ -177,6 +177,18 @@ Em 30/11/2026, o aluno decidiu voltar o prompt à versão da v5 e manter a nova 
 
 Limitações conhecidas: no C06, a condição “Se houver” pode se perder no item; o prompt não pede o caráter individual ou em grupo; a regra do fuso já foi aplicada a um prazo sem horário.
 
+## Lacunas da conferência e organização da página (30/11/2026)
+
+Ao revisar a issue #6 já integrada, testes locais mostraram que a segunda linha de uma citação não era conferida, que um trecho verdadeiro sem aspas e com um ponto a mais recebia aviso, e que itens sem trecho não eram sinalizados. Os dois primeiros foram corrigidos. Para o terceiro, página e terminal passaram a mostrar um lembrete fixo; identificar cada item sem trecho continua sem solução.
+
+A pedido do aluno, que achou o resultado difícil de ler, `apresentacao.py` separa o checklist em seções, itens e trechos na página, sem descartar texto. Os 47 testes passaram. A organização foi vista localmente com uma saída real guardada e um item de teste inventado; quando o modelo não escreve o título de uma seção, o texto aparece na seção anterior. Falta construir a imagem e testar na Devel.
+
+### Teste da v7 na Devel
+
+Imagem informada pelo aluno. Uma execução de C01, C05 e C06 pelo Claude in Chrome: as três respostas apareceram em quatro blocos, com os trechos abaixo dos itens e os não verificados destacados. O C05 levou 65 s e o C06, 25 s, sem indicação de espera na página.
+
+No conteúdo, o C01 perguntou o fuso e teve esse trecho sinalizado; o C05 trouxe a duração de duas semanas, mas tratou o limite da demonstração junto do prazo e fez perguntas sem base no texto; o C06 manteve a condição como “quando presentes”, teve um trecho não verificado no notebook e falou em “equipe composta por um estudante trabalhando sozinho ou em dupla”. Uma execução por caso não mede frequência. Depois do teste, a instrução inicial da página deixou de usar o destaque de alerta; essa mudança passou no teste local e não está na v7.
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.
