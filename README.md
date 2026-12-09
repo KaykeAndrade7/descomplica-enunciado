@@ -51,6 +51,16 @@ Cada arquivo tem uma responsabilidade:
 
 O log do container registra apenas metadados (tamanho da consulta e resultado), nunca o texto do enunciado. A opção `OLLAMA_TESTE_SEM_VERIFICACAO_TLS=1` é temporária e desativa a validação do certificado; veja [Evolução](docs/EVOLUCAO.md).
 
+### Instalação
+
+Não há pacotes para instalar: o projeto usa só a biblioteca padrão do Python (3.10 ou superior). Basta obter o código e entrar na pasta:
+
+```powershell
+git clone https://github.com/KaykeAndrade7/descomplica-enunciado.git
+cd descomplica-enunciado
+python --version
+```
+
 ### Executar no terminal
 
 Use Python 3.10 ou superior. O projeto usa apenas a biblioteca padrão (veja `requirements.txt`) e foi verificado no Python 3.13.
