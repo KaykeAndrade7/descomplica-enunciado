@@ -73,6 +73,15 @@ class Sucesso(ComServidorFalso):
         self.analisar(OLLAMA_TOKEN=TOKEN)
         self.assertEqual(OllamaFalso.pedidos[0]["Authorization"], f"Bearer {TOKEN}")
 
+    def test_sem_nome_do_servidor_usa_o_host_do_endereco(self):
+        self.analisar()
+        self.assertEqual(OllamaFalso.pedidos[0]["Host"], self.endereco.removeprefix("http://"))
+
+    def test_envia_o_nome_do_servidor_configurado_no_host(self):
+        # Pelo túnel, o endereço é 127.0.0.1, mas o nginx da Devel escolhe o serviço pelo Host.
+        self.analisar(OLLAMA_NOME_SERVIDOR="llm-internal.softex")
+        self.assertEqual(OllamaFalso.pedidos[0]["Host"], "llm-internal.softex")
+
 
 class Configuracao(ComServidorFalso):
     def test_ausente(self):

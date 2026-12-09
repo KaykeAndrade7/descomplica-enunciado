@@ -18,6 +18,10 @@ def consultar_ollama(endereco: str, modelo: str, texto: str, token: str = "") ->
         headers={"Content-Type": "application/json"},
         method="POST",
     )
+    nome_servidor = os.getenv("OLLAMA_NOME_SERVIDOR", "").strip()
+    if nome_servidor:
+        # Pelo túnel, o endereço é 127.0.0.1; o servidor escolhe o serviço pelo Host.
+        requisicao.add_header("Host", nome_servidor)
     if token:
         # "unredirected": a credencial não segue para outro endereço em um redirecionamento.
         requisicao.add_unredirected_header("Authorization", f"Bearer {token}")
