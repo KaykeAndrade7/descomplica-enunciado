@@ -2,7 +2,7 @@
 
 Projeto P0 — TrendsIA, de Kayke Andrade.
 
-**Estado atual** — Na Devel, uma página web recebe o enunciado colado em um campo de texto, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. A imagem v4 foi testada na Devel com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. O terminal (`main.py`) usa a mesma lógica. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
+**Estado atual (nível Intermediário)** — O terminal (`main.py`) lê o enunciado, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. Uma execução real do C01 pelo terminal foi feita em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)). Na Devel, uma página web com a mesma lógica foi testada até a imagem v7 com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. As falhas previsíveis têm mensagens próprias e 51 testes automatizados, que não chamam o modelo. O certificado do serviço interno não é verificado, uma limitação registrada abaixo. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
 
 ## Problema
 
@@ -25,6 +25,20 @@ Um LLM será utilizado para interpretar instruções com redações variadas e r
 - Sem leitura de PDF ou acesso a links.
 - A página web foi adotada na Devel porque o portal só executa containers e não oferece terminal interativo. Veja [Decisões](docs/DECISOES.md).
 - Sem inventar obrigações ou transformar estimativas de duração em datas de entrega.
+
+## Estrutura do código
+
+Cada arquivo tem uma responsabilidade:
+
+| Responsabilidade | Arquivo |
+|---|---|
+| Captura e validação da entrada (vazia, limite de 10.000 caracteres) | `entrada.py` |
+| Carregamento e validação da configuração (`OLLAMA_URL`, `OLLAMA_MODELO`, `OLLAMA_TOKEN`) | `configuracao.py` |
+| Preparação da solicitação (instrução enviada ao modelo) | `prompt.py` |
+| Chamada ao modelo (`/api/chat`) | `ollama_cliente.py` |
+| Tratamento da resposta, das falhas e conferência dos trechos de apoio | `analise.py` |
+| Apresentação: terminal | `main.py` |
+| Apresentação: página web e organização por seção | `teste_devel.py`, `apresentacao.py` |
 
 ## Documentação
 
@@ -95,6 +109,20 @@ Falhas observadas em uso real estão em [Evolução](docs/EVOLUCAO.md): certific
 
 `OLLAMA_TOKEN` é opcional. O Ollama institucional não exigiu credencial; a variável existe para servidores que exigem e é enviada como `Authorization: Bearer`.
 
+### O que é real e o que é simulado
+
+| Situação | Como foi demonstrada | Real ou simulada |
+|---|---|---|
+| Entrada válida, resposta útil pelo terminal | Execução do C01 pelo túnel em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)) | **Real** (uma execução) |
+| Entrada válida, resposta útil pela página | C01 a C06 na Devel, imagens v2 a v7 ([avaliação](docs/AVALIACAO.md), [evolução](docs/EVOLUCAO.md)) | **Real** |
+| Entrada vazia ou acima do limite | `tests/test_entrada.py` e verificações locais | Local, sem modelo |
+| Credencial ausente e inválida | `tests/test_falhas.py` com servidor falso (o serviço institucional não exige credencial) | **Simulada** |
+| Configuração ausente ou inválida | `tests/test_falhas.py` | Simulada |
+| Indisponibilidade (HTTP 404, 502, 503, 504), conexão recusada ou interrompida, tempo esgotado, certificado não aceito, resposta vazia ou em formato inesperado | `tests/test_falhas.py`, com servidor falso ou erro provocado | Simulada |
+| Certificado recusado, HTTP 502 e resposta sem texto | Observados na Devel durante os testes ([evolução](docs/EVOLUCAO.md)) | **Real**, espontânea |
+| Conferência dos trechos de apoio | `tests/test_trechos.py` e respostas reais guardadas | Local, com texto fictício |
+| Cabeçalho `Host` pelo túnel | `tests/test_falhas.py` e `curl` pelo túnel | Simulada e real |
+
 ### Verificações locais
 
 | Cenário | Resultado observado |
@@ -122,6 +150,15 @@ Falhas observadas em uso real estão em [Evolução](docs/EVOLUCAO.md): certific
 
 As verificações usam texto fictício e execução local. A conferência de citações verifica a presença literal do trecho. A interpretação é avaliada pelos critérios e exemplos do projeto.
 
+### Limitações conhecidas
+
+- **Certificado não verificado.** O serviço interno apresenta um certificado que não corresponde ao endereço; as chamadas reais usam `OLLAMA_TESTE_SEM_VERIFICACAO_TLS=1`. A identidade do servidor não é confirmada. O suporte aceitou o registro como limitação em 02/12/2026.
+- **A chamada real pelo terminal depende do túnel**: endereço temporário, um container por vez na Devel (a página web fica fora enquanto ele roda) e a Cloudflare no caminho.
+- **O terminal foi demonstrado com uma execução real** (C01); a página, com C01 a C06, uma a poucas execuções por caso.
+- A conferência verifica a presença literal do trecho, não se ele sustenta a afirmação, e não alcança itens sem trecho.
+- Falhas de conteúdo do modelo (condição perdida no C06, perguntas sem base no texto, requisito não listado) estão na [avaliação](docs/AVALIACAO.md).
+- O tempo limite (120 s) ainda não é configurável, e os logs são mínimos (nível Avançado).
+
 ### Referências do projeto
 
 - [Decisões e próximos passos](docs/DECISOES.md)
@@ -130,3 +167,6 @@ As verificações usam texto fictício e execução local. A conferência de cit
 - [Organização: Project, issues, milestones e releases](docs/ORGANIZACAO.md)
 - [Contrato de entrada](docs/CONTRATO_ENTRADA.md)
 - [Formato da resposta e critérios de avaliação](docs/AVALIACAO.md)
+- [Exemplo real do terminal](docs/EXEMPLO_REAL_TERMINAL.md)
+- [Túnel até o Ollama institucional](infra/tunel_devel/README.md)
+- [Notas da release p0-intermediario](docs/RELEASE_P0_INTERMEDIARIO.md)
