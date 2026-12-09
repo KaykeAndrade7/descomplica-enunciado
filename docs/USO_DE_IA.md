@@ -1,5 +1,11 @@
 # Uso de IA
 
+## 09/12/2026 — Consolidação da documentação do Intermediário (issue #7)
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.
+- **Tarefa e resultado aproveitado** — Ler a página oficial do Intermediário no Moodle e compará-la com o projeto; atualizar o README (estado atual, estrutura do código, tabela de real e simulado, limitações); criar `EXEMPLO_REAL_TERMINAL.md` a partir da saída colada pelo aluno e as notas da release `p0-intermediario`.
+- **Verificação** — 51 testes executados; a leitura do Moodle foi feita com o login do próprio aluno; cada afirmação dos documentos foi conferida contra o código e os testes. A revisão final do aluno está pendente.
+
 ## 02 e 09/12/2026 — Túnel com Cloudflare e chamada real pelo terminal (issue #4)
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
