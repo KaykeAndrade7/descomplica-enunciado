@@ -1,5 +1,15 @@
 # Uso de IA
 
+## 02 e 09/12/2026 — Túnel com Cloudflare e chamada real pelo terminal (issue #4)
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Ajudar na configuração do Cloudflare Tunnel: adaptar o Dockerfile e o passo a passo do tutorial do fórum para `infra/tunel_devel/`, diagnosticar o 404 do nginx pelo cabeçalho `Host` e criar `OLLAMA_NOME_SERVIDOR` em `ollama_cliente.py`, com testes. Não foi aproveitado o script do tutorial que entra no portal com a senha do aluno; o endereço do túnel é copiado dos logs.
+- **Verificação** — 51 testes automatizados; `curl` pelo túnel com os dois valores de `Host`; execução real do `main.py` com o C01, feita e conferida pelo aluno. A revisão final do aluno está pendente.
+
+## Lapidação do prompt com testes no modelo (síntese)
+
+Entre 25 e 30/11/2026, a ferramenta ajudou a lapidar o prompt e a conferência dos trechos, e cada mudança foi testada no modelo institucional na Devel (v3 a v7). Os detalhes, inclusive as sugestões descartadas, estão nas entradas de 25/11, 26/11 e 30/11 abaixo e em [Evolução](EVOLUCAO.md) e [Avaliação](AVALIACAO.md).
+
 ## 30/11/2026 — Teste da página na v7
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5) com Claude in Chrome.
