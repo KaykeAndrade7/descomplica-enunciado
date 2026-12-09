@@ -22,13 +22,21 @@ Registro de 03/11/2026. Hoje é dedicado à preparação e às decisões; iníci
 |---|---|---|
 | Na Devel, usar uma página web com campo de texto para colar o enunciado, reaproveitando a lógica do terminal (`analise.py`). | Executar o `main.py` no container e ler o resultado nos Logs, com o C01 fixo. | O guia da plataforma informa que o endereço do LLM só é acessível por aplicações dentro do ambiente e o portal só executa containers, sem terminal interativo. A página permite colar qualquer enunciado e testar a chamada real. |
 
-Limite a registrar: o enunciado do P0 descreve entrada pelo terminal. O terminal continua no código e com a mesma lógica, mas a chamada real ao Ollama institucional só acontece pela página. Confirmar com o suporte ou na avaliação se a página atende à exigência de entrada textual antes de tratar o Básico como concluído.
+Limite a registrar: o enunciado do P0 descreve entrada pelo terminal. O terminal continua no código e com a mesma lógica, mas a chamada real ao Ollama institucional só acontece pela página. Confirmar com o suporte ou na avaliação se a página atende à exigência de entrada textual antes de tratar o Básico como concluído. *(Atualização de 02/12/2026: o suporte respondeu que o acesso deve ser pelo terminal; veja a decisão abaixo.)*
 
 ## Escolha técnica de 30/11/2026 — credencial opcional
 
 | Escolha | Alternativa considerada | Justificativa |
 |---|---|---|
 | Aceitar `OLLAMA_TOKEN` opcional e testar credencial ausente e inválida com servidor falso | Apenas simular os códigos 401 e 403, sem enviar credencial | O Ollama institucional não exigiu autenticação, e o P0 pede demonstrar os dois casos. A variável permite distinguir as mensagens sem guardar segredo no código. Proposta do assistente, a confirmar pelo aluno. |
+
+## Decisão de 02/12/2026 — acesso pelo terminal por túnel
+
+| Decisão | Alternativa considerada | Justificativa |
+|---|---|---|
+| Usar um container-ponte na Devel (SSH e Cloudflare Tunnel) para o `main.py` chamar o Ollama institucional a partir do computador, com a verificação de certificado desativada. | Manter só a página web na Devel; usar um Ollama local. | O suporte informou que o P0 exige acesso pelo terminal e, em 02/12/2026, aceitou o túnel e o registro da verificação desativada como limitação. O tutorial de Lucas da Silva Ferreira (fórum do P0, 16/11/2026) serviu de base. |
+
+Limitações em [`infra/tunel_devel/README.md`](../infra/tunel_devel/README.md). Para os próximos projetos, o suporte informou que será preciso acesso ao LLM por request.
 
 ## Escolhas operacionais do assistente
 

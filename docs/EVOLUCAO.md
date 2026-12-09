@@ -189,6 +189,18 @@ Imagem informada pelo aluno. Uma execução de C01, C05 e C06 pelo Claude in Chr
 
 No conteúdo, o C01 perguntou o fuso e teve esse trecho sinalizado; o C05 trouxe a duração de duas semanas, mas tratou o limite da demonstração junto do prazo e fez perguntas sem base no texto; o C06 manteve a condição como “quando presentes”, teve um trecho não verificado no notebook e falou em “equipe composta por um estudante trabalhando sozinho ou em dupla”. Uma execução por caso não mede frequência. Depois do teste, a instrução inicial da página deixou de usar o destaque de alerta; essa mudança passou no teste local e não está na v7.
 
+## Acesso pelo terminal por um túnel (issue #4, 02 e 09/12/2026)
+
+O endereço do Ollama institucional só é acessível de dentro da Devel, e o suporte informou em 28/11/2026 que o P0 deve ser acessado pelo terminal. Em 02/12/2026, o suporte respondeu que a solução com SSH e Cloudflare Tunnel, tema do tutorial de Lucas da Silva Ferreira no fórum do P0, pode ser usada, e que a verificação de certificado desativada deve constar como limitação.
+
+Foi criado `infra/tunel_devel/` com o Dockerfile de um container-ponte (SSH com chave e `cloudflared`) e o passo a passo. O container foi enviado à Devel. Com o encaminhamento SSH aberto no computador, a consulta `GET /api/tags` pelo túnel devolveu **404 do nginx** com o cabeçalho `Host: 127.0.0.1` e a **lista de modelos** com `Host: llm-internal.softex`: o servidor escolhe o serviço por esse nome.
+
+Por isso `ollama_cliente.py` passou a enviar o cabeçalho `Host` definido em `OLLAMA_NOME_SERVIDOR`, quando a variável existe. Dois testes com servidor falso cobrem o uso e a ausência da variável; a suíte tem 51 testes.
+
+Em 09/12/2026, o `main.py` foi executado no computador do aluno com `OLLAMA_URL` apontando para a porta local do túnel, `OLLAMA_NOME_SERVIDOR=llm-internal.softex` e `OLLAMA_TESTE_SEM_VERIFICACAO_TLS=1`. O enunciado do C01 gerou o checklist real: objetivo, dois entregáveis com trecho de apoio, prazo com trecho de apoio e três pontos a esclarecer. Os três pontos saíram com “[Não foi possível verificar no enunciado]”. Foi uma execução, que não mede frequência nem qualidade.
+
+Limitações: a verificação do certificado fica desativada, o endereço do túnel é temporário e muda a cada início do container, a Devel aceita um container por vez (a página web fica fora enquanto o túnel roda) e o caminho depende da Cloudflare.
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.

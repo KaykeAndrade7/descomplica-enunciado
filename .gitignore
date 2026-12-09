@@ -13,6 +13,8 @@ htmlcov/
 !.env.example
 *.pem
 *.key
+infra/tunel_devel/ssh_keys/
+infra/tunel_devel/chave_tunel_devel.pub
 
 # Dados e registros locais
 local/

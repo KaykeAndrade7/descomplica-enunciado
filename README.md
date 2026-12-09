@@ -2,7 +2,7 @@
 
 Projeto P0 — TrendsIA, de Kayke Andrade.
 
-**Estado atual** — Na Devel, uma página web recebe o enunciado colado em um campo de texto, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. A imagem v4 foi testada na Devel com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. O terminal (`main.py`) usa a mesma lógica, mas o endereço do Ollama institucional só é acessível de dentro da Devel, então ele só funciona com um Ollama acessível a partir da sua máquina ou com `--simulado`.
+**Estado atual** — Na Devel, uma página web recebe o enunciado colado em um campo de texto, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. A imagem v4 foi testada na Devel com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. O terminal (`main.py`) usa a mesma lógica. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
 
 ## Problema
 
@@ -41,7 +41,7 @@ O log do container registra apenas metadados (tamanho da consulta e resultado), 
 
 Use Python 3.10 ou superior. O projeto usa apenas a biblioteca padrão (veja `requirements.txt`) e foi verificado no Python 3.13.
 
-O endereço e o modelo ficam fora do código, em variáveis de ambiente. O `.env.example` mostra os nomes; o programa não carrega esse arquivo sozinho. Isso exige um Ollama acessível a partir da sua máquina; o da Devel não é. No PowerShell, defina as variáveis na sessão atual e execute:
+O endereço e o modelo ficam fora do código, em variáveis de ambiente. O `.env.example` mostra os nomes; o programa não carrega esse arquivo sozinho. Isso exige um Ollama acessível a partir da sua máquina; o da Devel só é, pelo [túnel](infra/tunel_devel/README.md), que também usa `OLLAMA_NOME_SERVIDOR` (nome enviado no cabeçalho `Host`, opcional). No PowerShell, defina as variáveis na sessão atual e execute:
 
 ```powershell
 $env:OLLAMA_URL = "<endereço do servidor Ollama>"
