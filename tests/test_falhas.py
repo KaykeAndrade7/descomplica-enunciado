@@ -4,6 +4,7 @@ Nenhum teste deste arquivo chama um LLM real.
 """
 
 import json
+import logging
 import os
 import socket
 import ssl
@@ -14,6 +15,7 @@ from unittest.mock import patch
 from urllib.error import URLError
 
 from analise import analisar_enunciado
+from configuracao import configurar_logs
 
 ENUNCIADO = "Entregue o código-fonte."
 TOKEN = "token-ficticio-de-teste"
@@ -27,9 +29,11 @@ class OllamaFalso(BaseHTTPRequestHandler):
     corpo = RESPOSTA_OK
     derrubar = False
     pedidos: list = []
+    corpos: list = []
 
     def do_POST(self):
-        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        corpo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        type(self).corpos.append(json.loads(corpo))
         type(self).pedidos.append(dict(self.headers))
         if self.derrubar:
             return  # fecha a conexão sem enviar resposta
@@ -44,7 +48,7 @@ class OllamaFalso(BaseHTTPRequestHandler):
 class ComServidorFalso(unittest.TestCase):
     def setUp(self):
         OllamaFalso.status, OllamaFalso.corpo = 200, RESPOSTA_OK
-        OllamaFalso.derrubar, OllamaFalso.pedidos = False, []
+        OllamaFalso.derrubar, OllamaFalso.pedidos, OllamaFalso.corpos = False, [], []
         servidor = ThreadingHTTPServer(("127.0.0.1", 0), OllamaFalso)
         threading.Thread(target=servidor.serve_forever, daemon=True).start()
         self.addCleanup(servidor.server_close)
@@ -81,6 +85,107 @@ class Sucesso(ComServidorFalso):
         # Pelo túnel, o endereço é 127.0.0.1, mas o nginx da Devel escolhe o serviço pelo Host.
         self.analisar(OLLAMA_NOME_SERVIDOR="llm-internal.softex")
         self.assertEqual(OllamaFalso.pedidos[0]["Host"], "llm-internal.softex")
+
+
+class Parametros(ComServidorFalso):
+    """Parâmetros opcionais: valem sem mexer no código e sem expor o que foi digitado."""
+
+    def test_sem_parametros_nao_envia_options(self):
+        self.analisar()
+        self.assertNotIn("options", OllamaFalso.corpos[0])
+
+    def test_envia_temperatura_e_limite_de_tokens(self):
+        self.analisar(OLLAMA_TEMPERATURA="0.2", OLLAMA_MAX_TOKENS="300")
+        self.assertEqual(OllamaFalso.corpos[0]["options"], {"temperature": 0.2, "num_predict": 300})
+
+    def test_envia_so_o_parametro_definido(self):
+        self.analisar(OLLAMA_TEMPERATURA="0")
+        self.assertEqual(OllamaFalso.corpos[0]["options"], {"temperature": 0.0})
+
+    def test_valores_invalidos_sao_recusados_antes_de_enviar(self):
+        invalidos = [
+            ("OLLAMA_TEMPERATURA", "abc"),
+            ("OLLAMA_TEMPERATURA", "-0.1"),
+            ("OLLAMA_TEMPERATURA", "2.5"),
+            ("OLLAMA_MAX_TOKENS", "0"),
+            ("OLLAMA_MAX_TOKENS", "1.5"),
+            ("OLLAMA_MAX_TOKENS", "dez"),
+            ("OLLAMA_TIMEOUT", "0"),
+            ("OLLAMA_TIMEOUT", "abc"),
+            ("OLLAMA_TIMEOUT", "601"),
+        ]
+        for variavel, valor in invalidos:
+            with self.subTest(variavel=variavel, valor=valor):
+                erro = self.erro_de(**{variavel: valor})
+                self.assertIn(variavel, erro)
+                self.assertNotIn(f"'{valor}'", erro)
+                self.assertEqual(OllamaFalso.pedidos, [])
+
+    def test_tempo_limite_padrao_e_120_segundos(self):
+        with patch("ollama_cliente.urlopen", side_effect=TimeoutError) as urlopen:
+            self.analisar()
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 120)
+
+    def test_tempo_limite_configurado(self):
+        with patch("ollama_cliente.urlopen", side_effect=TimeoutError) as urlopen:
+            self.analisar(OLLAMA_TIMEOUT="45")
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 45)
+
+
+class Registros(ComServidorFalso):
+    """Logs só com metadados: nunca o enunciado, a resposta, a credencial nem o endereço."""
+
+    def registros(self, **variaveis):
+        with self.assertLogs("descomplica", level="INFO") as capturado:
+            self.analisar(**variaveis)
+        return "\n".join(capturado.output)
+
+    def test_registra_metadados_do_sucesso(self):
+        texto = self.registros(OLLAMA_TEMPERATURA="0.5")
+        self.assertIn(f"{len(ENUNCIADO)} caracteres", texto)
+        self.assertIn("modelo falso", texto)
+        self.assertIn("temperatura 0.5", texto)
+        self.assertIn("Consulta concluída", texto)
+
+    def test_nao_registra_conteudo_nem_segredos(self):
+        texto = self.registros(OLLAMA_TOKEN=TOKEN)
+        self.assertNotIn("Entregue o código-fonte", texto)
+        self.assertNotIn(TOKEN, texto)
+        self.assertNotIn(self.endereco, texto)
+
+    def test_registra_a_falha_sem_expor_a_credencial(self):
+        OllamaFalso.status = 401
+        texto = self.registros(OLLAMA_TOKEN=TOKEN)
+        self.assertIn("Consulta falhou", texto)
+        self.assertIn("HTTP 401", texto)
+        self.assertNotIn(TOKEN, texto)
+
+
+class NivelDoRegistro(unittest.TestCase):
+    def setUp(self):
+        registro = logging.getLogger("descomplica")
+        manipuladores, nivel = list(registro.handlers), registro.level
+
+        def restaurar():
+            registro.handlers[:] = manipuladores
+            registro.setLevel(nivel)
+
+        self.addCleanup(restaurar)
+
+    def nivel(self, valor):
+        ambiente = {} if valor is None else {"LOG_NIVEL": valor}
+        with patch.dict(os.environ, ambiente, clear=True):
+            configurar_logs()
+        return logging.getLogger("descomplica").level
+
+    def test_padrao_e_so_avisos(self):
+        self.assertEqual(self.nivel(None), logging.WARNING)
+
+    def test_aceita_info_em_qualquer_caixa(self):
+        self.assertEqual(self.nivel("info"), logging.INFO)
+
+    def test_valor_desconhecido_volta_ao_padrao(self):
+        self.assertEqual(self.nivel("barulhento"), logging.WARNING)
 
 
 class Configuracao(ComServidorFalso):

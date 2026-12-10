@@ -1,6 +1,8 @@
 """Leitura e validação da configuração, feita antes de qualquer chamada."""
 
+import logging
 import os
+import sys
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
@@ -11,10 +13,34 @@ MENSAGEM_TOKEN_INVALIDO = (
 )
 
 
+TEMPO_LIMITE_PADRAO = 120  # segundos
+TEMPO_LIMITE_MAXIMO = 600
+TEMPERATURA_MAXIMA = 2.0
+
+
 class Configuracao(NamedTuple):
     endereco: str
     modelo: str
     token: str  # vazio quando o servidor não exige credencial
+    tempo_limite: int = TEMPO_LIMITE_PADRAO
+    temperatura: float | None = None  # None: vale o padrão do modelo
+    max_tokens: int | None = None  # None: vale o padrão do modelo
+
+
+def _numero_inteiro(texto: str, minimo: int, maximo: int | None = None) -> int | None:
+    try:
+        valor = int(texto)
+    except ValueError:
+        return None
+    return valor if valor >= minimo and (maximo is None or valor <= maximo) else None
+
+
+def _numero_decimal(texto: str, minimo: float, maximo: float) -> float | None:
+    try:
+        valor = float(texto)
+    except ValueError:
+        return None
+    return valor if minimo <= valor <= maximo else None  # recusa também nan e infinito
 
 
 def endereco_valido(endereco: str) -> bool:
@@ -26,6 +52,22 @@ def endereco_valido(endereco: str) -> bool:
     except ValueError:
         return False
     return partes.scheme in ("http", "https") and bool(partes.hostname) and not partes.username
+
+
+NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
+
+
+def configurar_logs() -> None:
+    """Liga os registros do programa na saída de erro. LOG_NIVEL escolhe o nível (padrão: WARNING)."""
+    nivel = os.getenv("LOG_NIVEL", "").strip().upper()
+    if nivel not in NIVEIS_DE_LOG:
+        nivel = "WARNING"
+    registro = logging.getLogger("descomplica")
+    registro.setLevel(nivel)
+    if not any(isinstance(m, logging.StreamHandler) for m in registro.handlers):
+        manipulador = logging.StreamHandler(sys.stderr)
+        manipulador.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        registro.addHandler(manipulador)
 
 
 def carregar_configuracao() -> tuple[Configuracao | None, str | None]:
@@ -41,4 +83,22 @@ def carregar_configuracao() -> tuple[Configuracao | None, str | None]:
     if token and not (token.isascii() and token.isprintable() and " " not in token):
         return None, MENSAGEM_TOKEN_INVALIDO
 
-    return Configuracao(endereco, modelo, token), None
+    tempo_limite, temperatura, max_tokens = TEMPO_LIMITE_PADRAO, None, None
+    # As mensagens citam só o nome da variável, nunca o valor digitado.
+    texto = os.getenv("OLLAMA_TIMEOUT", "").strip()
+    if texto:
+        tempo_limite = _numero_inteiro(texto, 1, TEMPO_LIMITE_MAXIMO)
+        if tempo_limite is None:
+            return None, f"OLLAMA_TIMEOUT inválida. Use segundos, de 1 a {TEMPO_LIMITE_MAXIMO}."
+    texto = os.getenv("OLLAMA_TEMPERATURA", "").strip()
+    if texto:
+        temperatura = _numero_decimal(texto, 0.0, TEMPERATURA_MAXIMA)
+        if temperatura is None:
+            return None, f"OLLAMA_TEMPERATURA inválida. Use um número de 0 a {TEMPERATURA_MAXIMA:g}."
+    texto = os.getenv("OLLAMA_MAX_TOKENS", "").strip()
+    if texto:
+        max_tokens = _numero_inteiro(texto, 1)
+        if max_tokens is None:
+            return None, "OLLAMA_MAX_TOKENS inválida. Use um número inteiro maior que zero."
+
+    return Configuracao(endereco, modelo, token, tempo_limite, temperatura, max_tokens), None

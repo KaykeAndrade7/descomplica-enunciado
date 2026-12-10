@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 from analise import LEMBRETE, analisar_enunciado
 from apresentacao import checklist_em_html
+from configuracao import configurar_logs
 from entrada import validar_enunciado
 
 LIMITE_CORPO = 60_000  # bytes aceitos no envio do formulário
@@ -116,5 +117,6 @@ Confira cada item no texto original: o modelo pode errar.</p>
 
 
 if __name__ == "__main__":
+    configurar_logs()
     with ThreadingHTTPServer(("0.0.0.0", 8080), Pagina) as servidor:
         servidor.serve_forever()

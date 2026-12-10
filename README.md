@@ -2,7 +2,7 @@
 
 Projeto P0 — TrendsIA, de Kayke Andrade.
 
-**Estado atual (nível Intermediário)** — O terminal (`main.py`) lê o enunciado, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. Uma execução real do C01 pelo terminal foi feita em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)). Na Devel, uma página web com a mesma lógica foi testada até a imagem v7 com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. As falhas previsíveis têm mensagens próprias e 51 testes automatizados, que não chamam o modelo. O certificado do serviço interno não é verificado, uma limitação registrada abaixo. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
+**Estado atual (nível Intermediário)** — O terminal (`main.py`) lê o enunciado, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. Uma execução real do C01 pelo terminal foi feita em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)). Na Devel, uma página web com a mesma lógica foi testada até a imagem v7 com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. As falhas previsíveis têm mensagens próprias e 63 testes automatizados, que não chamam o modelo. O certificado do serviço interno não é verificado, uma limitação registrada abaixo. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
 
 ## Problema
 
@@ -61,6 +61,41 @@ cd descomplica-enunciado
 python --version
 ```
 
+### Versões
+
+- **Python:** 3.10 ou superior. Verificado no Python 3.13 (computador de desenvolvimento) e no 3.12 (imagem Docker `python:3.12-slim` da Devel).
+- **Bibliotecas:** nenhuma externa. O programa usa só a biblioteca padrão: `urllib` e `ssl` (chamada ao modelo), `http.server` (página), `json`, `re`, `logging` e `unittest` (testes). Veja `requirements.txt`.
+- **Modelo:** `qwen3.5:9b-q4_K_M`, no Ollama institucional.
+
+### Configuração
+
+O programa lê variáveis de ambiente; o `.env.example` mostra os nomes e não é carregado sozinho.
+
+| Variável | Obrigatória | Padrão | Efeito |
+|---|---|---|---|
+| `OLLAMA_URL` | sim | — | Endereço base do servidor Ollama |
+| `OLLAMA_MODELO` | sim | — | Nome do modelo |
+| `OLLAMA_TOKEN` | não | vazio | Credencial, só para servidores que exigem (`Bearer`) |
+| `OLLAMA_NOME_SERVIDOR` | não | vazio | Nome enviado no cabeçalho `Host` (necessário pelo túnel) |
+| `OLLAMA_TIMEOUT` | não | 120 | Tempo limite da chamada, em segundos (1 a 600) |
+| `OLLAMA_TEMPERATURA` | não | do modelo | Parâmetro `temperature` do Ollama (0 a 2) |
+| `OLLAMA_MAX_TOKENS` | não | do modelo | Parâmetro `num_predict`: máximo de tokens gerados (inteiro maior que zero) |
+| `LOG_NIVEL` | não | `WARNING` | `DEBUG`, `INFO`, `WARNING` ou `ERROR` |
+| `OLLAMA_TESTE_SEM_VERIFICACAO_TLS` | não | vazio | `1` desativa a verificação do certificado (limitação conhecida) |
+
+`temperature` e `num_predict` são opções do `/api/chat` do Ollama, documentadas na [API](https://github.com/ollama/ollama/blob/main/docs/api.md) e na [referência do Modelfile](https://github.com/ollama/ollama/blob/main/docs/modelfile.mdx). Quando não são definidos, o campo `options` nem é enviado e valem os padrões do modelo. Os limites de 0 a 2 (temperatura) e de 1 a 600 segundos (tempo limite) são escolhas deste projeto. Um valor inválido é recusado antes de qualquer envio, com uma mensagem que cita só o nome da variável.
+
+### Registros (logs)
+
+Com `LOG_NIVEL=INFO`, o programa escreve na saída de erro (`stderr`) duas linhas por consulta, só com metadados:
+
+```text
+2026-12-10 13:04:41,291 INFO Consulta iniciada: 39 caracteres, modelo falso, timeout 30s, temperatura 0.2, limite de tokens 300.
+2026-12-10 13:04:41,338 INFO Consulta concluída em 0.0s: resposta de 54 caracteres, 1 trechos de apoio, 0 não verificados.
+```
+
+Os registros **não** contêm o enunciado, a resposta, a credencial nem o endereço do servidor; testes automatizados conferem isso. Uma consulta que falha registra a mesma mensagem mostrada ao usuário, que também não expõe segredos. Na Devel, defina `LOG_NIVEL=INFO` junto das outras variáveis para vê-los nos Logs do container.
+
 ### Executar no terminal
 
 Use Python 3.10 ou superior. O projeto usa apenas a biblioteca padrão (veja `requirements.txt`) e foi verificado no Python 3.13.
@@ -114,6 +149,9 @@ As falhas abaixo são **simuladas**: um servidor falso local faz o papel do Olla
 | Conexão recusada ou interrompida | Mensagem de falha de conexão | Simulada |
 | Tempo esgotado; certificado não aceito | Mensagem própria para cada caso | Simulada |
 | Resposta HTML, formato inesperado ou sem texto | Mensagem sobre a resposta | Simulada |
+| `OLLAMA_TIMEOUT`, `OLLAMA_TEMPERATURA` ou `OLLAMA_MAX_TOKENS` inválidos | Mensagem com o nome da variável, sem o valor; nada é enviado | Simulada |
+| Parâmetros configurados e tempo limite | `options` e o tempo limite chegam como definidos; sem eles, `options` não é enviado | Simulada |
+| Registros de uma consulta, com sucesso e com falha | Só metadados; sem enunciado, resposta, credencial ou endereço | Simulada |
 
 Falhas observadas em uso real estão em [Evolução](docs/EVOLUCAO.md): certificado recusado, HTTP 502 e resposta sem texto na Devel, e endereço institucional não encontrado fora dela.
 
@@ -167,7 +205,7 @@ As verificações usam texto fictício e execução local. A conferência de cit
 - **O terminal foi demonstrado com uma execução real** (C01); a página, com C01 a C06, uma a poucas execuções por caso.
 - A conferência verifica a presença literal do trecho, não se ele sustenta a afirmação, e não alcança itens sem trecho.
 - Falhas de conteúdo do modelo (condição perdida no C06, perguntas sem base no texto, requisito não listado) estão na [avaliação](docs/AVALIACAO.md).
-- O tempo limite (120 s) ainda não é configurável, e os logs são mínimos (nível Avançado).
+- O Ollama institucional aceitou `temperature` e `num_predict` (C01, 10/12/2026). O limite de tokens foi obedecido: com 20 tokens, a resposta saiu cortada, com 79 caracteres. O efeito da `temperature` não foi observado, e o efeito dos parâmetros sobre a qualidade do checklist não foi medido.
 
 ### Referências do projeto
 

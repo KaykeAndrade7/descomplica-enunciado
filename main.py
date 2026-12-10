@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from analise import LEMBRETE, analisar_enunciado, verificar_trechos_de_apoio
-from configuracao import MENSAGEM_SEM_CONFIGURACAO
+from configuracao import MENSAGEM_SEM_CONFIGURACAO, configurar_logs
 from entrada import ler_enunciado, validar_enunciado
 
 
@@ -58,6 +58,7 @@ def tentar_novamente() -> bool:
 
 def main() -> None:
     simulado = "--simulado" in sys.argv[1:]
+    configurar_logs()
     try:
         while True:
             print("Cole o enunciado e digite fim em uma linha separada.")
