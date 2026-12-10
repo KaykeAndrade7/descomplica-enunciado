@@ -4,7 +4,15 @@ import ssl
 from urllib.request import Request, urlopen
 
 
-def consultar_ollama(endereco: str, modelo: str, texto: str, token: str = "") -> str:
+def consultar_ollama(
+    endereco: str,
+    modelo: str,
+    texto: str,
+    token: str = "",
+    tempo_limite: int = 120,
+    temperatura: float | None = None,
+    max_tokens: int | None = None,
+) -> str:
     """Envia uma mensagem ao Ollama e devolve o texto da resposta."""
     pedido = {
         "model": modelo,
@@ -12,6 +20,13 @@ def consultar_ollama(endereco: str, modelo: str, texto: str, token: str = "") ->
         "think": False,
         "stream": False,
     }
+    opcoes = {}
+    if temperatura is not None:
+        opcoes["temperature"] = temperatura
+    if max_tokens is not None:
+        opcoes["num_predict"] = max_tokens
+    if opcoes:
+        pedido["options"] = opcoes
     requisicao = Request(
         f"{endereco.rstrip('/')}/api/chat",
         data=json.dumps(pedido).encode("utf-8"),
@@ -31,7 +46,7 @@ def consultar_ollama(endereco: str, modelo: str, texto: str, token: str = "") ->
         contexto.check_hostname = False
         contexto.verify_mode = ssl.CERT_NONE
 
-    with urlopen(requisicao, timeout=120, context=contexto) as resposta:
+    with urlopen(requisicao, timeout=tempo_limite, context=contexto) as resposta:
         corpo = resposta.read()
 
     try:

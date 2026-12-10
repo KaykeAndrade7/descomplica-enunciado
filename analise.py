@@ -1,5 +1,7 @@
+import logging
 import re
 import ssl
+import time
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 
@@ -7,7 +9,10 @@ from configuracao import MENSAGEM_SEM_CONFIGURACAO, carregar_configuracao
 from ollama_cliente import consultar_ollama
 from prompt import montar_mensagem
 
-MENSAGEM_TEMPO_ESGOTADO = "O Ollama não respondeu dentro do tempo de espera."
+registro = logging.getLogger("descomplica")
+registro.addHandler(logging.NullHandler())  # sem configurar_logs(), nada é impresso
+
+MENSAGEM_TEMPO_ESGOTADO ="O Ollama não respondeu dentro do tempo de espera."
 AVISO_TRECHO = "[Não foi possível verificar no enunciado]"
 LEMBRETE = (
     "Item sem trecho de apoio não está confirmado. A conferência verifica se o trecho "
@@ -117,28 +122,55 @@ def analisar_enunciado(texto: str) -> tuple[str | None, str | None]:
     """Consulta o modelo e devolve (checklist verificado, None) ou (None, mensagem de erro)."""
     configuracao, erro_de_configuracao = carregar_configuracao()
     if configuracao is None:
+        registro.info("Configuração ausente ou inválida; nada foi enviado.")
         return None, erro_de_configuracao
 
+    # Os registros têm só metadados: nunca o enunciado, a resposta, a credencial nem o endereço.
+    registro.info(
+        "Consulta iniciada: %d caracteres, modelo %s, timeout %ds, temperatura %s, limite de tokens %s.",
+        len(texto),
+        configuracao.modelo,
+        configuracao.tempo_limite,
+        "padrão" if configuracao.temperatura is None else configuracao.temperatura,
+        "padrão" if configuracao.max_tokens is None else configuracao.max_tokens,
+    )
+    inicio = time.monotonic()
     try:
         resposta = consultar_ollama(
             configuracao.endereco,
             configuracao.modelo,
             montar_mensagem(texto),
             configuracao.token,
+            configuracao.tempo_limite,
+            configuracao.temperatura,
+            configuracao.max_tokens,
         )
     # A ordem importa: HTTPError é um URLError, que é um OSError.
     except HTTPError as erro:
-        return None, descrever_erro_http(erro.code, bool(configuracao.token))
+        return _falha(descrever_erro_http(erro.code, bool(configuracao.token)))
     except URLError as erro:
-        return None, descrever_falha_de_conexao(erro.reason)
+        return _falha(descrever_falha_de_conexao(erro.reason))
     except TimeoutError:
-        return None, MENSAGEM_TEMPO_ESGOTADO
+        return _falha(MENSAGEM_TEMPO_ESGOTADO)
     except (OSError, HTTPException):
-        return None, "A conexão com o Ollama foi interrompida antes do fim da resposta. Tente novamente."
+        return _falha("A conexão com o Ollama foi interrompida antes do fim da resposta. Tente novamente.")
     except ValueError as erro:
-        return None, f"Falha ao ler a resposta do Ollama: {erro}"
+        return _falha(f"Falha ao ler a resposta do Ollama: {erro}")
 
     checklist = verificar_trechos_de_apoio(texto, resposta)
     if contar_trechos_de_apoio(resposta) == 0:
         checklist = AVISO_SEM_TRECHOS + checklist
+    registro.info(
+        "Consulta concluída em %.1fs: resposta de %d caracteres, %d trechos de apoio, %d não verificados.",
+        time.monotonic() - inicio,
+        len(resposta),
+        contar_trechos_de_apoio(resposta),
+        checklist.count(AVISO_TRECHO),
+    )
     return checklist, None
+
+
+def _falha(mensagem: str) -> tuple[None, str]:
+    """Registra a falha (a mensagem já é segura para o usuário) e a devolve."""
+    registro.info("Consulta falhou: %s", mensagem)
+    return None, mensagem
