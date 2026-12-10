@@ -3,11 +3,13 @@
 Nenhum teste deste arquivo chama um LLM real.
 """
 
+import io
 import json
 import logging
 import os
 import socket
 import ssl
+import sys
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -186,6 +188,25 @@ class NivelDoRegistro(unittest.TestCase):
 
     def test_valor_desconhecido_volta_ao_padrao(self):
         self.assertEqual(self.nivel("barulhento"), logging.WARNING)
+
+    def test_aceita_critical(self):
+        self.assertEqual(self.nivel("critical"), logging.CRITICAL)
+
+    def saidas_de_erro(self):
+        registro = logging.getLogger("descomplica")
+        return [m for m in registro.handlers if getattr(m, "stream", None) is sys.stderr]
+
+    def test_liga_a_saida_de_erro_mesmo_com_outro_manipulador_no_logger(self):
+        registro = logging.getLogger("descomplica")
+        registro.addHandler(logging.StreamHandler(io.StringIO()))
+        registro.addHandler(logging.FileHandler(os.devnull))
+        self.nivel("info")
+        self.assertEqual(len(self.saidas_de_erro()), 1)
+
+    def test_chamar_duas_vezes_nao_duplica_a_saida_de_erro(self):
+        self.nivel("info")
+        self.nivel("info")
+        self.assertEqual(len(self.saidas_de_erro()), 1)
 
 
 class Configuracao(ComServidorFalso):

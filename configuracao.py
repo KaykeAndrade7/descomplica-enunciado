@@ -54,7 +54,11 @@ def endereco_valido(endereco: str) -> bool:
     return partes.scheme in ("http", "https") and bool(partes.hostname) and not partes.username
 
 
-NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
+NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+class _SaidaDeErro(logging.StreamHandler):
+    """Manipulador próprio do programa: permite reconhecê-lo sem confundir com outros."""
 
 
 def configurar_logs() -> None:
@@ -64,8 +68,8 @@ def configurar_logs() -> None:
         nivel = "WARNING"
     registro = logging.getLogger("descomplica")
     registro.setLevel(nivel)
-    if not any(isinstance(m, logging.StreamHandler) for m in registro.handlers):
-        manipulador = logging.StreamHandler(sys.stderr)
+    if not any(isinstance(m, _SaidaDeErro) for m in registro.handlers):
+        manipulador = _SaidaDeErro(sys.stderr)
         manipulador.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         registro.addHandler(manipulador)
 

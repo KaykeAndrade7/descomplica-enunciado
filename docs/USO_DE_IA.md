@@ -4,7 +4,7 @@
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
 - **Tarefa e resultado aproveitado** — Ler os critérios do Avançado no Moodle; confirmar na documentação do Ollama as opções `temperature` e `num_predict`; escrever os testes primeiro e implementar `OLLAMA_TIMEOUT`, `OLLAMA_TEMPERATURA`, `OLLAMA_MAX_TOKENS`, `LOG_NIVEL` e os registros; atualizar README e `.env.example`.
-- **Verificação** — 63 testes automatizados, vistos falhar antes da implementação; execução local do `main.py` contra um servidor falso, com conferência de que o token e o enunciado não aparecem nos registros. Um erro do assistente foi corrigido na hora: um manipulador de log do teste vazava para a saída. A revisão final do aluno está pendente.
+- **Verificação** — 66 testes automatizados, vistos falhar antes da implementação (três deles após a revisão automática do PR, cujos três apontamentos procediam e foram corrigidos); execução local do `main.py` contra um servidor falso, com conferência de que o token e o enunciado não aparecem nos registros. Um erro do assistente foi corrigido na hora: um manipulador de log do teste vazava para a saída. A revisão final do aluno está pendente.
 
 ## 09/12/2026 — Consolidação da documentação do Intermediário (issue #7)
 
