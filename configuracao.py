@@ -68,7 +68,9 @@ def configurar_logs() -> None:
         nivel = "WARNING"
     registro = logging.getLogger("descomplica")
     registro.setLevel(nivel)
-    if not any(isinstance(m, _SaidaDeErro) for m in registro.handlers):
+    for antigo in [m for m in registro.handlers if isinstance(m, _SaidaDeErro)]:
+        registro.removeHandler(antigo)
+    if not any(getattr(m, "stream", None) is sys.stderr for m in registro.handlers):
         manipulador = _SaidaDeErro(sys.stderr)
         manipulador.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         registro.addHandler(manipulador)

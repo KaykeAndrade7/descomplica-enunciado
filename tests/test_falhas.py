@@ -198,8 +198,10 @@ class NivelDoRegistro(unittest.TestCase):
 
     def test_liga_a_saida_de_erro_mesmo_com_outro_manipulador_no_logger(self):
         registro = logging.getLogger("descomplica")
+        arquivo = logging.FileHandler(os.devnull)
+        self.addCleanup(arquivo.close)
         registro.addHandler(logging.StreamHandler(io.StringIO()))
-        registro.addHandler(logging.FileHandler(os.devnull))
+        registro.addHandler(arquivo)
         self.nivel("info")
         self.assertEqual(len(self.saidas_de_erro()), 1)
 
@@ -207,6 +209,22 @@ class NivelDoRegistro(unittest.TestCase):
         self.nivel("info")
         self.nivel("info")
         self.assertEqual(len(self.saidas_de_erro()), 1)
+
+    def test_nao_duplica_se_ja_ha_um_manipulador_na_saida_de_erro(self):
+        logging.getLogger("descomplica").addHandler(logging.StreamHandler(sys.stderr))
+        self.nivel("info")
+        self.assertEqual(len(self.saidas_de_erro()), 1)
+
+    def test_acompanha_a_troca_da_saida_de_erro_entre_chamadas(self):
+        primeira, segunda = io.StringIO(), io.StringIO()
+        with patch("sys.stderr", primeira):
+            self.nivel("info")
+        with patch("sys.stderr", segunda):
+            self.nivel("info")
+            logging.getLogger("descomplica").info("mensagem de teste")
+            self.assertEqual(len(self.saidas_de_erro()), 1)
+        self.assertIn("mensagem de teste", segunda.getvalue())
+        self.assertEqual(primeira.getvalue(), "")
 
 
 class Configuracao(ComServidorFalso):
