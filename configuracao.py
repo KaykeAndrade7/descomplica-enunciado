@@ -54,18 +54,30 @@ def endereco_valido(endereco: str) -> bool:
     return partes.scheme in ("http", "https") and bool(partes.hostname) and not partes.username
 
 
-NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR")
+NIVEIS_DE_LOG = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+class _SaidaDeErro(logging.StreamHandler):
+    """Manipulador próprio do programa: permite reconhecê-lo sem confundir com outros."""
 
 
 def configurar_logs() -> None:
-    """Liga os registros do programa na saída de erro. LOG_NIVEL escolhe o nível (padrão: WARNING)."""
+    """Liga os registros do programa na saída de erro. LOG_NIVEL escolhe o nível (padrão: WARNING).
+
+    A função garante a saída de erro, e só ela. O manipulador próprio do programa é refeito a cada
+    chamada, ligado ao stderr atual. Se outro manipulador, de terceiros, já escreve nesse stderr,
+    nada é acrescentado. Manipuladores de arquivo ou de stdout ficam como estão e recebem os
+    registros além do stderr.
+    """
     nivel = os.getenv("LOG_NIVEL", "").strip().upper()
     if nivel not in NIVEIS_DE_LOG:
         nivel = "WARNING"
     registro = logging.getLogger("descomplica")
     registro.setLevel(nivel)
-    if not any(isinstance(m, logging.StreamHandler) for m in registro.handlers):
-        manipulador = logging.StreamHandler(sys.stderr)
+    for antigo in [m for m in registro.handlers if isinstance(m, _SaidaDeErro)]:
+        registro.removeHandler(antigo)
+    if not any(getattr(m, "stream", None) is sys.stderr for m in registro.handlers):
+        manipulador = _SaidaDeErro(sys.stderr)
         manipulador.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         registro.addHandler(manipulador)
 

@@ -158,13 +158,14 @@ def analisar_enunciado(texto: str) -> tuple[str | None, str | None]:
         return _falha(f"Falha ao ler a resposta do Ollama: {erro}")
 
     checklist = verificar_trechos_de_apoio(texto, resposta)
-    if contar_trechos_de_apoio(resposta) == 0:
+    trechos = contar_trechos_de_apoio(resposta)
+    if trechos == 0:
         checklist = AVISO_SEM_TRECHOS + checklist
     registro.info(
         "Consulta concluída em %.1fs: resposta de %d caracteres, %d trechos de apoio, %d não verificados.",
         time.monotonic() - inicio,
         len(resposta),
-        contar_trechos_de_apoio(resposta),
+        trechos,
         checklist.count(AVISO_TRECHO),
     )
     return checklist, None

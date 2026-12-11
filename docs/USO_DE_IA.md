@@ -1,10 +1,17 @@
 # Uso de IA
 
+## 10/12/2026 — Revisão automática dos PRs (Graphify)
+
+- **Ferramenta e modelo** — Graphify, aplicativo do GitHub que revisa cada PR sozinho e comenta no código. Os comentários não informam o modelo usado.
+- **Tarefa e resultado aproveitado** — O aluno tratou o Graphify como um revisor sênior: leu cada comentário, decidiu se procedia e pediu a correção. No PR 23 foram três apontamentos (`LOG_NIVEL=CRITICAL` trocado por `WARNING`, saída de erro não ligada quando o logger já tinha outro manipulador e contagem repetida de trechos de apoio). No PR dos ajustes vieram três novos, que decorriam da primeira correção (linha duplicada com um manipulador simples já no `stderr`, manipulador preso ao `stderr` da primeira chamada e arquivo aberto por um teste). Todos procederam e foram corrigidos.
+- **Sugestões descartadas e limites** — O relatório de verificação formal marcou `consultar_ollama` como "não verificada", porque a função de rede nunca executou nas entradas amostradas. O aluno não tratou isso como defeito nem como prova: o relatório se declara assessor, e a confiança vem dos testes e das chamadas reais ao modelo. O PR 23 foi mesclado antes de os comentários serem lidos, e por isso as correções foram em um PR separado.
+- **Verificação** — Cada apontamento foi reproduzido por um teste que falhou antes da correção, e a suíte passou a ter 68 testes. A reavaliação do último commit pelo Graphify ainda estava pendente quando este registro foi escrito.
+
 ## 10/12/2026 — Parâmetros configuráveis e registros seguros (issue #8)
 
 - **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
 - **Tarefa e resultado aproveitado** — Ler os critérios do Avançado no Moodle; confirmar na documentação do Ollama as opções `temperature` e `num_predict`; escrever os testes primeiro e implementar `OLLAMA_TIMEOUT`, `OLLAMA_TEMPERATURA`, `OLLAMA_MAX_TOKENS`, `LOG_NIVEL` e os registros; atualizar README e `.env.example`.
-- **Verificação** — 63 testes automatizados, vistos falhar antes da implementação; execução local do `main.py` contra um servidor falso, com conferência de que o token e o enunciado não aparecem nos registros. Um erro do assistente foi corrigido na hora: um manipulador de log do teste vazava para a saída. A revisão final do aluno está pendente.
+- **Verificação** — 68 testes automatizados, vistos falhar antes da implementação (cinco deles após a revisão automática dos PRs, cujos apontamentos procediam e foram corrigidos; um deles, sobre fechar o arquivo aberto por um teste, foi só de limpeza); execução local do `main.py` contra um servidor falso, com conferência de que o token e o enunciado não aparecem nos registros. Um erro do assistente foi corrigido na hora: um manipulador de log do teste vazava para a saída. A revisão final do aluno está pendente.
 
 ## 09/12/2026 — Consolidação da documentação do Intermediário (issue #7)
 
