@@ -1,5 +1,12 @@
 # Uso de IA
 
+## 11/12/2026 — Validação em ambiente limpo (issue #9)
+
+- **Ferramenta e modelo** — Claude Code (Claude Sonnet 5.5).
+- **Tarefa e resultado aproveitado** — Clonar a `main` numa pasta temporária, criar um ambiente virtual novo e seguir o README passo a passo, incluindo casos de falha; diagnosticar por que a demonstração simulada não reconheceu o C01 quando a entrada vinha por pipe (codificação `cp1252` do Python no Windows); corrigir o README (`CRITICAL` em `LOG_NIVEL`, o ambiente virtual opcional, a promessa não verificada sobre os Logs da Devel e a limitação da entrada redirecionada).
+- **Sugestões descartadas** — A primeira correção que escrevi para a entrada redirecionada prometia que `PYTHONUTF8=1` resolvia. Repeti o passo, vi que no pipe do PowerShell 5.1 não resolvia, e reescrevi o texto dizendo só o que foi verificado.
+- **Verificação** — 68 testes no ambiente limpo; a demonstração simulada foi executada pelo aluno, colando o C01 no terminal. Não houve outra máquina nem outra pessoa. A revisão final do aluno está pendente.
+
 ## 10/12/2026 — Revisão automática dos PRs (Graphify)
 
 - **Ferramenta e modelo** — Graphify, aplicativo do GitHub que revisa cada PR sozinho e comenta no código. Os comentários não informam o modelo usado.

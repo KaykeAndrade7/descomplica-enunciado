@@ -61,6 +61,8 @@ cd descomplica-enunciado
 python --version
 ```
 
+Um ambiente virtual não é necessário. Se quiser isolar mesmo assim, `python -m venv .venv` funciona, e depois use `.\.venv\Scripts\python.exe` no lugar de `python` nos comandos abaixo. Num ambiente virtual novo, `pip list` mostra só o `pip`, o que confirma que nada precisa ser instalado.
+
 ### Versões
 
 - **Python:** 3.10 ou superior. Verificado no Python 3.13 (computador de desenvolvimento) e no 3.12 (imagem Docker `python:3.12-slim` da Devel).
@@ -80,7 +82,7 @@ O programa lê variáveis de ambiente; o `.env.example` mostra os nomes e não �
 | `OLLAMA_TIMEOUT` | não | 120 | Tempo limite da chamada, em segundos (1 a 600) |
 | `OLLAMA_TEMPERATURA` | não | do modelo | Parâmetro `temperature` do Ollama (0 a 2) |
 | `OLLAMA_MAX_TOKENS` | não | do modelo | Parâmetro `num_predict`: máximo de tokens gerados (inteiro maior que zero) |
-| `LOG_NIVEL` | não | `WARNING` | `DEBUG`, `INFO`, `WARNING` ou `ERROR` |
+| `LOG_NIVEL` | não | `WARNING` | `DEBUG`, `INFO`, `WARNING`, `ERROR` ou `CRITICAL` |
 | `OLLAMA_TESTE_SEM_VERIFICACAO_TLS` | não | vazio | `1` desativa a verificação do certificado (limitação conhecida) |
 
 `temperature` e `num_predict` são opções do `/api/chat` do Ollama, documentadas na [API](https://github.com/ollama/ollama/blob/main/docs/api.md) e na [referência do Modelfile](https://github.com/ollama/ollama/blob/main/docs/modelfile.mdx). Quando não são definidos, o campo `options` nem é enviado e valem os padrões do modelo. Os limites de 0 a 2 (temperatura) e de 1 a 600 segundos (tempo limite) são escolhas deste projeto. Um valor inválido é recusado antes de qualquer envio, com uma mensagem que cita só o nome da variável.
@@ -94,7 +96,7 @@ Com `LOG_NIVEL=INFO`, o programa escreve na saída de erro (`stderr`) duas linha
 2026-12-10 13:04:41,338 INFO Consulta concluída em 0.0s: resposta de 54 caracteres, 1 trechos de apoio, 0 não verificados.
 ```
 
-Os registros **não** contêm o enunciado, a resposta, a credencial nem o endereço do servidor; testes automatizados conferem isso. Uma consulta que falha registra a mesma mensagem mostrada ao usuário, que também não expõe segredos. Na Devel, defina `LOG_NIVEL=INFO` junto das outras variáveis para vê-los nos Logs do container.
+Os registros **não** contêm o enunciado, a resposta, a credencial nem o endereço do servidor; testes automatizados conferem isso. Uma consulta que falha registra a mesma mensagem mostrada ao usuário, que também não expõe segredos. Na Devel, `LOG_NIVEL=INFO` junto das outras variáveis deve mostrá-los nos Logs do container, mas isso ainda não foi verificado lá com esta versão da imagem.
 
 ### Executar no terminal
 
@@ -205,6 +207,7 @@ As verificações usam texto fictício e execução local. A conferência de cit
 - **O terminal foi demonstrado com uma execução real** (C01); a página, com C01 a C06, uma a poucas execuções por caso.
 - A conferência verifica a presença literal do trecho, não se ele sustenta a afirmação, e não alcança itens sem trecho.
 - Falhas de conteúdo do modelo (condição perdida no C06, perguntas sem base no texto, requisito não listado) estão na [avaliação](docs/AVALIACAO.md).
+- **Entrada redirecionada no Windows.** Colando o enunciado no terminal, como indicado acima, os acentos chegam certos. Se a entrada vier de um arquivo ou de um pipe, o Python lê em `cp1252` e os acentos de um texto em UTF-8 se corrompem (a demonstração simulada deixa de reconhecer o C01). Num teste feito com outro programa em Python, enviando bytes UTF-8, a demonstração funcionou com `PYTHONUTF8=1`; pelo pipe do PowerShell 5.1 não consegui fazê-la funcionar. Por isso, cole o texto no terminal. Observado na validação em ambiente limpo de 11/12/2026.
 - O Ollama institucional aceitou `temperature` e `num_predict` (C01, 10/12/2026). O limite de tokens foi obedecido: com 20 tokens, a resposta saiu cortada, com 79 caracteres. O efeito da `temperature` não foi observado, e o efeito dos parâmetros sobre a qualidade do checklist não foi medido.
 
 ### Referências do projeto
