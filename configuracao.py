@@ -62,7 +62,11 @@ class _SaidaDeErro(logging.StreamHandler):
 
 
 def configurar_logs() -> None:
-    """Liga os registros do programa na saída de erro. LOG_NIVEL escolhe o nível (padrão: WARNING)."""
+    """Liga os registros do programa na saída de erro. LOG_NIVEL escolhe o nível (padrão: WARNING).
+
+    A função garante a saída de erro, e só ela: um manipulador que já escreva no stderr atual
+    é reaproveitado, e outros (arquivo, stdout) ficam como estão, recebendo os registros além do stderr.
+    """
     nivel = os.getenv("LOG_NIVEL", "").strip().upper()
     if nivel not in NIVEIS_DE_LOG:
         nivel = "WARNING"
