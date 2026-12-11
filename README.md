@@ -2,7 +2,7 @@
 
 Projeto P0 — TrendsIA, de Kayke Andrade.
 
-**Estado atual (nível Intermediário)** — O terminal (`main.py`) lê o enunciado, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. Uma execução real do C01 pelo terminal foi feita em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)). Na Devel, uma página web com a mesma lógica foi testada até a imagem v7 com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. As falhas previsíveis têm mensagens próprias e 68 testes automatizados, que não chamam o modelo. O certificado do serviço interno não é verificado, uma limitação registrada abaixo. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`.
+**Estado atual (nível Avançado)** — O terminal (`main.py`) lê o enunciado, consulta o Ollama institucional e mostra o checklist com os trechos de apoio conferidos. Uma execução real do C01 pelo terminal foi feita em 09/12/2026 ([exemplo](docs/EXEMPLO_REAL_TERMINAL.md)). Na Devel, uma página web com a mesma lógica foi testada até a imagem v7 com os casos fictícios C01 a C06, com falhas registradas na [avaliação](docs/AVALIACAO.md), como uma condição perdida no C06. As falhas previsíveis têm mensagens próprias e 68 testes automatizados, que não chamam o modelo. O certificado do serviço interno não é verificado, uma limitação registrada abaixo. O endereço do Ollama institucional só é acessível de dentro da Devel; por isso, o terminal chama o modelo por um [túnel SSH com Cloudflare](infra/tunel_devel/README.md) (com a verificação de certificado desativada, registrada como limitação), ou usa um Ollama acessível a partir da sua máquina, ou `--simulado`. No nível Avançado, o tempo limite, a temperatura e o limite de tokens passaram a ser configuráveis por variáveis de ambiente, os registros guardam só metadados e a reprodução em ambiente limpo foi validada em 11/12/2026. O [relatório de execução](RELATORIO_EXECUCAO.md) reúne a evolução por nível, as decisões, os testes, as falhas, o uso de IA e a reflexão final.
 
 ## Problema
 
@@ -212,6 +212,7 @@ As verificações usam texto fictício e execução local. A conferência de cit
 
 ### Referências do projeto
 
+- [Relatório de execução](RELATORIO_EXECUCAO.md)
 - [Decisões e próximos passos](docs/DECISOES.md)
 - [Evolução do projeto e testes na Devel](docs/EVOLUCAO.md)
 - [Registro de uso de IA](docs/USO_DE_IA.md)
