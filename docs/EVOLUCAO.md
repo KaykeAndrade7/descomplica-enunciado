@@ -213,6 +213,29 @@ Para ver se o limite age de fato, o aluno repetiu o C01 (em três linhas) com `O
 
 Antes dessa execução, uma primeira tentativa falhou com `WinError 10061` (conexão recusada) porque o encaminhamento SSH não estava aberto. A falha foi tratada com a mensagem de falha de conexão e registrada sem dados sensíveis.
 
+## Validação em ambiente limpo (issue #9, 11/12/2026)
+
+O critério do Avançado é reproduzir o projeto seguindo só o README. A primeira rodada usou uma cópia nova da `main` (commit `ce151f3`), clonada numa pasta temporária, com um ambiente virtual novo. Ambiente: Windows 10 Pro, Python 3.13.15, PowerShell. A mesma máquina do desenvolvimento serviu de base, então isso prova um ambiente limpo, não outra máquina nem outra pessoa.
+
+| Passo do README | Resultado | Tipo de evidência |
+|---|---|---|
+| `git clone`, `cd`, `python --version` | Funcionou (3.13.15) | Real |
+| `python -m venv .venv` e `pip list` | Só o `pip`; nada a instalar | Real |
+| `python -B -m unittest discover -s tests -t .` no venv | 68 testes, OK, sem chamar o modelo | Simulada (servidor falso) |
+| `main.py` sem variáveis de ambiente | Mensagem de orientação | Real |
+| `OLLAMA_TEMPERATURA=alta` | "OLLAMA_TEMPERATURA inválida. Use um número de 0 a 2." | Real |
+| Conexão recusada com `LOG_NIVEL=INFO` | Duas linhas de registro no `stderr` e a mensagem de falha | Real, falha provocada |
+| `LOG_NIVEL=CRITICAL` | Aceito | Real |
+| `main.py --simulado` com o C01 colado no terminal (feito pelo aluno) | Resposta simulada do C01 com o checklist completo | Real, resposta de exemplo |
+
+Dificuldades e correções reais:
+- A tabela de `LOG_NIVEL` no README não listava `CRITICAL`. Corrigido.
+- O README afirmava que `LOG_NIVEL=INFO` mostra os registros nos Logs da Devel, o que não foi verificado lá. O texto agora diz isso.
+- A instalação não mencionava o ambiente virtual. Acrescentei que ele é opcional.
+- A demonstração simulada não reconheceu o C01 quando o texto chegou por pipe: o Python no Windows lê entrada redirecionada em `cp1252`, e os acentos se corrompem. Com bytes UTF-8 e `PYTHONUTF8=1` funcionou num teste com outro programa Python, mas pelo pipe do PowerShell 5.1 não consegui. Colando no terminal, como o README indica, funcionou. Ficou como limitação no README.
+
+O que esta rodada não cobriu: a chamada real ao modelo não foi repetida na cópia limpa (a última execução real, pelo túnel, foi em 10/12/2026 na pasta de desenvolvimento), e nenhuma outra pessoa ou máquina seguiu o README.
+
 ## Próximas verificações
 
 - Aplicar os mesmos critérios aos demais casos fictícios para verificar a cobertura, a estrutura e a presença dos trechos de apoio.
